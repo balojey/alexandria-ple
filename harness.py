@@ -63,27 +63,12 @@ COMPAT = {
 # A model pi's catalog does not know gets these limits; tune them for yours.
 UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
 NOTE = (
-    "You are working on an engineering task in a Linux container whose working"
-    " directory is {workdir}; it has no internet access. Work in this order and"
-    " do not skip a step:\n"
-    "1. Read the whole instruction. Then inventory the workspace: list the files"
-    " and read the drawings, specifications, spreadsheets and tables it points"
-    " to before you change anything.\n"
-    "2. Write down, for yourself, the exact deliverable paths and formats the"
-    " task asks for, and every constraint it imposes.\n"
-    "3. Compute the engineering answer. Use code for every number; never"
-    " estimate by eye and never copy a value from an example.\n"
-    "4. Put each deliverable exactly where and in the format asked. Never leave"
-    " a placeholder, TODO, sample, template or example value: every cell, dimension"
-    " and sentence must be the computed result.\n"
-    "5. Verify before you finish. Re-open each deliverable and check that it"
-    " exists, is complete, uses consistent units, satisfies EVERY constraint in"
-    " EVERY load case, scenario or entity the task defines, and agrees with the"
-    " other deliverables. Fix what fails and verify again.\n"
-    "6. Only then reply with a short summary of what you delivered and where.\n"
-    "You have a large time budget: do not stop early. A plausible-looking file"
-    " that breaks a single constraint scores zero, so checking is worth more than"
-    " adding detail."
+    "You are working on an engineering task. Your tools act on the task's Linux"
+    " container, whose working directory is {workdir}; it has no internet"
+    " access. Read the whole instruction and the files it points to, put every"
+    " deliverable exactly where and in the format the instruction asks, and"
+    " check what you wrote. When you are done, reply with a short summary of"
+    " what you delivered and where."
 )
 
 
