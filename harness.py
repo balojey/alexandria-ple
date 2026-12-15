@@ -67,8 +67,11 @@ NOTE = (
     " container, whose working directory is {workdir}; it has no internet"
     " access. Read the whole instruction and the files it points to, put every"
     " deliverable exactly where and in the format the instruction asks, and"
-    " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    " check what you wrote. Before you finish, list every constraint family"
+    " named in the criteria documents and check the design against each one"
+    " in every load case; do not report all checks passed for a family you"
+    " did not check. When you are done, reply with a short summary of what"
+    " you delivered and where."
 )
 
 
