@@ -38,6 +38,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import urllib.request
 import tempfile
 from typing import Any
 
@@ -144,6 +145,45 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
   return any(line.split()[:2] == [name, model] for line in out.splitlines())
 
 
+def limits_for(model: str, env: dict[str, str]) -> dict[str, Any]:
+  """Returns Pi's model limits, read from the endpoint's /v1/models if possible.
+
+  UNKNOWN_MODEL assumes a 128k context. For a model with a much larger window
+  (e.g. Kimi K3.1 reports 868,928 input tokens) that makes Pi compact over and
+  over until its output budget rounds to one token and the request is refused.
+  Prefer the endpoint's own numbers; fall back to UNKNOWN_MODEL.
+
+  Args:
+    model: Model identifier string.
+    env: Environment dictionary with MODEL_BASE_URL / MODEL_API_KEY.
+
+  Returns:
+    A dict with `input`, `contextWindow`, and `maxTokens`.
+  """
+  base = env.get("MODEL_BASE_URL") or env.get("OPENAI_BASE_URL") or ""
+  key = env.get("MODEL_API_KEY") or env.get("OPENAI_API_KEY") or ""
+  if base:
+    try:
+      headers = {"Authorization": f"Bearer {key}"} if key else {}
+      req = urllib.request.Request(base.rstrip("/") + "/models", headers=headers)
+      with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+      for m in data.get("data") or []:
+        if m.get("id") != model:
+          continue
+        ctx = int(m.get("max_input_tokens") or 0)
+        out = int(m.get("max_output_tokens") or 0)
+        if ctx >= 16000:
+          return {
+              "input": list(UNKNOWN_MODEL["input"]),
+              "contextWindow": ctx,
+              "maxTokens": min(out, 32768) if out >= 1024 else UNKNOWN_MODEL["maxTokens"],
+          }
+    except Exception:  # noqa: BLE001 - any failure falls back to the default
+      pass
+  return dict(UNKNOWN_MODEL)
+
+
 def configure(
     agent_dir: pathlib.Path,
     relay: taskbridge.Relay,
@@ -167,7 +207,7 @@ def configure(
   # `pi --list-models` reads the provider here
   models.write_text(json.dumps({"providers": {name: config}}))
   if not in_catalog(name, model, env):
-    config["models"] = [{"id": model, "name": model, **UNKNOWN_MODEL}]
+    config["models"] = [{"id": model, "name": model, **limits_for(model, env)}]
     models.write_text(json.dumps({"providers": {name: config}}))
   settings = {
       "defaultProjectTrust": "never",
