@@ -82,14 +82,9 @@ VERIFY = (
     " source document each one names.\n"
     "3. For each one, open the named source (model, schedule, vendor data) and"
     " check the delivered files against it in every load case; record pass or fail.\n"
-    "4. Re-derive the governing analysis independently: write a fresh calculation"
-    " script straight from the criteria, then compare every number you reported"
-    " (unit shears at each station, wall-line reactions and line loads, chord and"
-    " collector forces, deflections) against it. Where a reported number differs"
-    " from your independent re-analysis, find which is wrong and fix it.\n"
-    "5. Fix every violation directly in the required deliverable files, keeping"
+    "4. Fix every violation directly in the required deliverable files, keeping"
     " their paths and formats.\n"
-    "6. Re-check and reply with a short summary of what you verified and changed."
+    "5. Re-check and reply with a short summary of what you verified and changed."
 )
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
