@@ -152,6 +152,12 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
 # 1,048,576 is rejected by the service).
 KNOWN_LIMITS = {
     "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 524288},
+    # Gemini 4 family: 1,048,576 unified context, 65,536 default max output
+    # (kit: keep max_tokens <= 65,536). Pi's pinned catalog does not know them.
+    "gemini-4-argon": {"contextWindow": 1048576, "maxTokens": 65536},
+    "gemini-4-carbon": {"contextWindow": 1048576, "maxTokens": 65536},
+    "gemini-4-neon": {"contextWindow": 1048576, "maxTokens": 65536},
+    "gemini-4-hydrogen": {"contextWindow": 1048576, "maxTokens": 65536},
 }
 
 
