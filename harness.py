@@ -158,6 +158,9 @@ KNOWN_LIMITS = {
     "gemini-4-carbon": {"contextWindow": 1048576, "maxTokens": 65536},
     "gemini-4-neon": {"contextWindow": 1048576, "maxTokens": 65536},
     "gemini-4-hydrogen": {"contextWindow": 1048576, "maxTokens": 65536},
+    # Claude Opus 5.5 on Vertex: 1M context, 128K output (also in Pi's anthropic
+    # catalog; kept here as a guard if the catalog probe is unavailable).
+    "claude-opus-5-5": {"contextWindow": 1000000, "maxTokens": 128000},
 }
 
 
