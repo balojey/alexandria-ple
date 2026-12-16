@@ -72,6 +72,24 @@ NOTE = (
 )
 
 
+VERIFY = (
+    "You are now auditing a finished engineering submission whose files are in"
+    " {workdir}. They were produced in an earlier session. Do not trust any"
+    " self-check that did not test the deliverable against the governing source"
+    " document. Work in this order:\n"
+    "1. Read the task instruction and the design criteria documents.\n"
+    "2. List every constraint family or numbered criterion, and the governing"
+    " source document each one names.\n"
+    "3. For each one, open the named source (model, schedule, vendor data) and"
+    " check the delivered files against it in every load case; record pass or fail.\n"
+    "4. Fix every violation directly in the required deliverable files, keeping"
+    " their paths and formats.\n"
+    "5. Re-check and reply with a short summary of what you verified and changed."
+)
+# seconds that must remain for a second audit pass to be worth starting
+VERIFY_MIN_SEC = 1200
+
+
 def provider() -> tuple[str, dict[str, Any]]:
   """Returns the Pi provider name and its `models.json` entry.
 
@@ -295,6 +313,21 @@ async def solve(session: taskbridge.Session) -> str:
           stop_before_sec=STOP_BEFORE_SEC,
           log_prefix="pi: ",
       )
+      # v4 audit pass: a fresh session checks the deliverables against the
+      # governing source of every criterion and fixes violations in place
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        audit_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=audit_run.on_line,
+            stdin=VERIFY.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: audit: ",
+        )
   if not run.replies:
     raise RuntimeError(
         f"pi exited with {done.code} before the model answered:"
