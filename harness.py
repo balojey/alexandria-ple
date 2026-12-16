@@ -145,6 +145,16 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
   return any(line.split()[:2] == [name, model] for line in out.splitlines())
 
 
+# Limits verified against AWS for models the endpoint under-reports. LiteLLM's
+# /v1/models reports max_input_tokens 868,928 = 1,000,000 - 131,072 (a derived
+# input budget, not the context window) and max_output_tokens 131,072, while
+# Bedrock accepts 1,000,000 context and 524,288 output (524,288 succeeds,
+# 1,048,576 is rejected by the service).
+KNOWN_LIMITS = {
+    "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 524288},
+}
+
+
 def limits_for(model: str, env: dict[str, str]) -> dict[str, Any]:
   """Returns Pi's model limits, read from the endpoint's /v1/models if possible.
 
@@ -160,6 +170,9 @@ def limits_for(model: str, env: dict[str, str]) -> dict[str, Any]:
   Returns:
     A dict with `input`, `contextWindow`, and `maxTokens`.
   """
+  known = KNOWN_LIMITS.get(model)
+  if known:
+    return {"input": list(UNKNOWN_MODEL["input"]), **known}
   base = env.get("MODEL_BASE_URL") or env.get("OPENAI_BASE_URL") or ""
   key = env.get("MODEL_API_KEY") or env.get("OPENAI_API_KEY") or ""
   if base:
@@ -171,13 +184,13 @@ def limits_for(model: str, env: dict[str, str]) -> dict[str, Any]:
       for m in data.get("data") or []:
         if m.get("id") != model:
           continue
-        ctx = int(m.get("max_input_tokens") or 0)
+        inp = int(m.get("max_input_tokens") or 0)
         out = int(m.get("max_output_tokens") or 0)
-        if ctx >= 16000:
+        if inp >= 16000:
           return {
               "input": list(UNKNOWN_MODEL["input"]),
-              "contextWindow": ctx,
-              "maxTokens": min(out, 32768) if out >= 1024 else UNKNOWN_MODEL["maxTokens"],
+              "contextWindow": inp + max(out, 0),
+              "maxTokens": out if out >= 1024 else UNKNOWN_MODEL["maxTokens"],
           }
     except Exception:  # noqa: BLE001 - any failure falls back to the default
       pass
