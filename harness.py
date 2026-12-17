@@ -155,7 +155,8 @@ KNOWN_LIMITS = {
     # Amazon Nova 2 Lite (Bedrock dev proxy only; never a submission model):
     # 1,000,000 context / 65,536 output, reasoning on by default via
     # reasoning_effort (off by default on Bedrock). Pi sends high.
-    "nova-2-lite": {"contextWindow": 1000000, "maxTokens": 65536, "reasoning": True},
+    "nova-2-lite": {"contextWindow": 1000000, "maxTokens": 65536, "reasoning": True,
+                    "thinkingLevelMap": {"xhigh": "medium", "max": "medium"}},
     # Gemini 4 family: 1,048,576 unified context, 65,536 default max output
     # (kit: keep max_tokens <= 65,536). Pi's pinned catalog does not know them.
     "gemini-4-argon": {"contextWindow": 1048576, "maxTokens": 65536},
