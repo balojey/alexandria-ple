@@ -425,6 +425,21 @@ async def solve(session: taskbridge.Session) -> str:
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: integrity: ",
         )
+      # v13: one final validated v4 audit after the integrity pass, to catch
+      # any geometry/report regressions it introduced while keeping its fixes.
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        audit3_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=audit3_run.on_line,
+            stdin=VERIFY.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: audit3: ",
+        )
   if not run.replies:
     raise RuntimeError(
         f"pi exited with {done.code} before the model answered:"
