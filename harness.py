@@ -104,14 +104,7 @@ INTEGRITY = (
     "4. Check the constraint register: every cited document/clause/number must"
     " exist in that source; correct or remove wrong rows and keep the register"
     " precise.\n"
-    "5. Treat the geometry and analysis quantities as read-only: do not"
-    " rebuild or add/remove rows in the pier or analysis schedules; keep every"
-    " existing geometry column (pier/panel/line/start/end/width/thickness/top/"
-    "stiffness) and every reported analysis value unchanged. Only correct the"
-    " fields your rules above actually govern (embeds/tiedown counts, format,"
-    " cost rows, register citations), then propagate those counts into the"
-    " dependent tables and re-open the files to confirm. Make targeted fixes"
-    " only."
+    "Make targeted fixes only and re-open the files to confirm."
 )
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
