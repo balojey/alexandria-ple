@@ -84,19 +84,8 @@ VERIFY = (
     "3. For each one, open the named source (model, schedule, vendor data) and"
     " check the delivered files against it in every load case; record pass or fail.\n"
     "4. Fix every violation directly in the required deliverable files, keeping"
-    " their paths and formats; make targeted fixes only and do not rewrite the"
-    " deliverable generator.\n"
-    "5. Check the analysis model against the criteria's own rules: apply every"
-    " load with the spatial distribution and direction the criteria specify"
-    " (do not average a specified varying distribution; derive every boundary"
-    " normal direction from the geometry, including re-entrant corners); omit"
-    " from both the model and every schedule any member the criteria say to"
-    " neglect, never list it with zero stiffness or capacity. Do not reduce cost"
-    " until every hard constraint is satisfied in every load case. After any"
-    " edit, reopen the final files and confirm every required table is"
-    " populated, unit-consistent, and has only the item rows (no extra summary"
-    " or total rows).\n"
-    "6. Re-check and reply with a short summary of what you verified and changed."
+    " their paths and formats.\n"
+    "5. Re-check and reply with a short summary of what you verified and changed."
 )
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
@@ -162,12 +151,7 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
 # Bedrock accepts 1,000,000 context and 524,288 output (524,288 succeeds,
 # 1,048,576 is rejected by the service).
 KNOWN_LIMITS = {
-    "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 524288},
-    # Amazon Nova 2 Lite (Bedrock dev proxy only; never a submission model):
-    # 1,000,000 context / 65,536 output, reasoning on by default via
-    # reasoning_effort (off by default on Bedrock). Pi sends high.
-    "nova-2-lite": {"contextWindow": 1000000, "maxTokens": 65535, "reasoning": True,
-                    "thinkingLevelMap": {"xhigh": "medium", "max": "medium"}},
+    "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 65536},
     # Gemini 4 family: 1,048,576 unified context, 65,536 default max output
     # (kit: keep max_tokens <= 65,536). Pi's pinned catalog does not know them.
     "gemini-4-argon": {"contextWindow": 1048576, "maxTokens": 65536},
