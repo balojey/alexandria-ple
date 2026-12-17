@@ -87,6 +87,25 @@ VERIFY = (
     " their paths and formats.\n"
     "5. Re-check and reply with a short summary of what you verified and changed."
 )
+# v11: final mechanical-integrity check after the audit passes
+INTEGRITY = (
+    "You are now doing a final mechanical consistency check of the engineering"
+    " deliverables in {workdir}. Do not redo the engineering analysis; check"
+    " the files against their own required format and internal arithmetic.\n"
+    "1. Open every required deliverable file and confirm every required"
+    " sheet/table is populated and parseable, with no placeholders.\n"
+    "2. In any schedule that the instruction defines as one row per item,"
+    " ensure only item rows are present: remove any subtotal, total, or"
+    " summary row appended to that item table. If a total is required, put it"
+    " only where the instruction asks, not as an extra row of an item sheet.\n"
+    "3. Verify every minimum-count or quantity rule against the criterion's"
+    " exact formula, including every +1, ceiling, and rounding term; correct"
+    " any count that falls below the requirement.\n"
+    "4. Check the constraint register: every cited document/clause/number must"
+    " exist in that source; correct or remove wrong rows and keep the register"
+    " precise.\n"
+    "Make targeted fixes only and re-open the files to confirm."
+)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -392,6 +411,19 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=VERIFY.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix=f"pi: audit{audit_no}: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        integrity_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=integrity_run.on_line,
+            stdin=INTEGRITY.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: integrity: ",
         )
   if not run.replies:
     raise RuntimeError(
