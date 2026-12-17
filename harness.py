@@ -375,10 +375,13 @@ async def solve(session: taskbridge.Session) -> str:
           stop_before_sec=STOP_BEFORE_SEC,
           log_prefix="pi: ",
       )
-      # v4 audit pass: a fresh session checks the deliverables against the
-      # governing source of every criterion and fixes violations in place
-      left = session.time_left()
-      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+      # v4 audit pass, twice (v10): each fresh session checks the deliverables
+      # against the governing source of every criterion and fixes violations
+      # in place; the second independent pass catches residual issues.
+      for audit_no in range(1, 3):
+        left = session.time_left()
+        if not run.replies or (left is not None and left <= VERIFY_MIN_SEC):
+          break
         audit_run = Run(session, model)
         await taskbridge.run_process(
             argv,
@@ -388,7 +391,7 @@ async def solve(session: taskbridge.Session) -> str:
             on_line=audit_run.on_line,
             stdin=VERIFY.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
-            log_prefix="pi: audit: ",
+            log_prefix=f"pi: audit{audit_no}: ",
         )
   if not run.replies:
     raise RuntimeError(
