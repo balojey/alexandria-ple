@@ -152,6 +152,10 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
 # 1,048,576 is rejected by the service).
 KNOWN_LIMITS = {
     "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 524288},
+    # Amazon Nova 2 Lite (Bedrock dev proxy only; never a submission model):
+    # 1,000,000 context / 65,536 output, reasoning on by default via
+    # reasoning_effort (off by default on Bedrock). Pi sends high.
+    "nova-2-lite": {"contextWindow": 1000000, "maxTokens": 65536, "reasoning": True},
     # Gemini 4 family: 1,048,576 unified context, 65,536 default max output
     # (kit: keep max_tokens <= 65,536). Pi's pinned catalog does not know them.
     "gemini-4-argon": {"contextWindow": 1048576, "maxTokens": 65536},
