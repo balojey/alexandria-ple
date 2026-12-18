@@ -106,6 +106,28 @@ INTEGRITY = (
     " precise.\n"
     "Make targeted fixes only and re-open the files to confirm."
 )
+# v14: final focused geometry/set-out reconciliation after the integrity pass
+GEOMETRY = (
+    "You are now checking only the element geometry and set-out schedules in"
+    " {workdir}. Do not redo the engineering analysis or regenerate the whole"
+    " package. Work in this order:\n"
+    "1. Read the task instruction and the criteria sections governing element"
+    " geometry, openings, neglected or omitted members, and the geometry"
+    " schedule columns.\n"
+    "2. Open the governing as-built geometry source and every submitted geometry"
+    " schedule. For every row, verify its reported extent lies on the element and"
+    " does not span an opening; verify any element the criteria say to neglect"
+    " (e.g. below a minimum width) is omitted rather than listed with zero"
+    " stiffness or capacity.\n"
+    "3. Remove or correct only rows that violate those geometry rules. Keep every"
+    " valid row's geometry and stiffness and every reported analysis quantity"
+    " unchanged.\n"
+    "4. If a row is removed, keep the panel/group's dependent counts and totals"
+    " consistent with the remaining valid rows and the governing criteria,"
+    " without changing the analysis results.\n"
+    "5. Re-open the final files and confirm they are parseable. Make targeted"
+    " fixes only."
+)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -424,6 +446,20 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=INTEGRITY.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: integrity: ",
+        )
+      # v14: focused geometry/set-out reconciliation after the integrity pass
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        geometry_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=geometry_run.on_line,
+            stdin=GEOMETRY.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: geometry: ",
         )
   if not run.replies:
     raise RuntimeError(
