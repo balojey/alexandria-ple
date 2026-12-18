@@ -106,6 +106,50 @@ INTEGRITY = (
     " precise.\n"
     "Make targeted fixes only and re-open the files to confirm."
 )
+# v15: focused geometry-row repair after the integrity pass; edits geometry
+# schedule rows only and leaves narrative/register/cost/analysis untouched.
+GEOMETRY = (
+    "You are now checking only the element geometry/set-out rows of the"
+    " engineering deliverables in {workdir}. Do not redo analysis or edit any"
+    " other deliverable. Work in this order:\n"
+    "1. Read the task instruction and the criteria sections governing element"
+    " geometry, openings, neglected/omitted members and geometry schedule"
+    " columns.\n"
+    "2. Open the governing as-built geometry source and the submitted geometry"
+    " schedule (e.g. a Piers schedule). For every row, verify its extent lies on"
+    " the element and does not span an opening; verify any neglected element"
+    " (e.g. below a minimum width) is omitted rather than listed with zero"
+    " stiffness.\n"
+    "3. Fix ONLY the geometry schedule sheet: remove or correct offending rows."
+    " Keep valid rows' geometry and stiffness and each panel's embed/tie-down"
+    " values unchanged on its remaining valid rows. Do NOT edit the design"
+    " basis, calculations, constraint register, cost sheet, or any analysis"
+    " value/schedule.\n"
+    "4. Re-open the edited file and confirm it is parseable. Make targeted fixes"
+    " only."
+)
+# v16: final analysis-consistency pass; updates reported analysis values only
+ANALYSIS = (
+    "You are now checking only the reported analysis quantities of the"
+    " engineering deliverables in {workdir}. Do not change geometry, member/deck"
+    " design, connection or tie counts, cost, the constraint register, or the"
+    " design-basis governing table. Work in this order:\n"
+    "1. Read the task instruction and the criteria sections defining the"
+    " analysis model, applied loads, load cases and the quantities that must be"
+    " reported.\n"
+    "2. Open the implementation that produced the reported quantities and verify"
+    " it follows those sections exactly: the specified mesh/idealisation and"
+    " supports; the exact spatial distribution of every load applied segment by"
+    " segment (never replace a specified varying distribution with an average);"
+    " each boundary segment's direction/inward normal derived from the geometry,"
+    " including re-entrant corners; every load case and factor; and the required"
+    " reporting basis.\n"
+    "3. Re-run the analysis and regenerate ONLY the reported analysis schedule"
+    " rows (e.g. wall loads, diaphragm shears, chord forces, drifts, convergence)"
+    " and numeric values repeated in the calculation package. Leave all other"
+    " files, tables and design decisions unchanged.\n"
+    "4. Re-open the final files and confirm they parse. Make targeted fixes only."
+)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -424,6 +468,32 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=INTEGRITY.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: integrity: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        geometry_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=geometry_run.on_line,
+            stdin=GEOMETRY.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: geometry: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        analysis_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=analysis_run.on_line,
+            stdin=ANALYSIS.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: analysis: ",
         )
   if not run.replies:
     raise RuntimeError(
