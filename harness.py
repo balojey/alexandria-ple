@@ -128,6 +128,27 @@ GEOMETRY = (
     "4. Re-open the edited file and confirm it is parseable. Make targeted fixes"
     " only."
 )
+# v17: bounded design/connection fix pass before the final analysis pass
+DESIGN = (
+    "You are now fixing only design and connection exceedances in {workdir}."
+    " Keep the element geometry/set-out, the design-basis governing table and the"
+    " constraint register unchanged. Work in this order:\n"
+    "1. Read the task instruction and the criteria sections for deck/member"
+    " capacity, connection/base/embed capacity, overturning and tie-down"
+    " requirements, drift acceptance limits, and the objective/cost cap.\n"
+    "2. Using the criteria's own analysis procedure and every load case, evaluate"
+    " every hard design check on the current geometry and design.\n"
+    "3. Where a hard check exceeds its limit, upgrade only the governing design"
+    " item from the issued catalogues with positive margin (stronger deck or"
+    " chord/collector section, additional embeds at or above the criteria's exact"
+    " minimum count, a tie-down where the criteria require one) while staying"
+    " within the cost cap. Do not change geometry extents or stiffnesses the"
+    " criteria fix.\n"
+    "4. Propagate every changed deck/section/connection/tie count and cost"
+    " through the schedules, calculation package and cost sheet; recompute"
+    " reported analysis values for the final design. Re-open files and confirm"
+    " they parse. Make targeted fixes only."
+)
 # v16: final analysis-consistency pass; updates reported analysis values only
 ANALYSIS = (
     "You are now checking only the reported analysis quantities of the"
@@ -481,6 +502,19 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=GEOMETRY.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: geometry: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        design_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=design_run.on_line,
+            stdin=DESIGN.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: design: ",
         )
       left = session.time_left()
       if run.replies and (left is None or left > VERIFY_MIN_SEC):
