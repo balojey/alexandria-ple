@@ -150,6 +150,25 @@ ANALYSIS = (
     " files, tables and design decisions unchanged.\n"
     "4. Re-open the final files and confirm they parse. Make targeted fixes only."
 )
+# v19: final constraint-register completeness pass (register file only)
+REGISTER = (
+    "You are now checking only the constraint register in {workdir}. Do not"
+    " modify any other deliverable or reported value. Work in this order:\n"
+    "1. Read the task instruction and the design criteria documents; identify"
+    " every constraint family or numbered requirement and its governing source"
+    " document and clause.\n"
+    "2. Open the submitted constraint register and check every row: its cited"
+    " document must exist in the corpus, its clause/number must appear in that"
+    " document with the stated value, and no superseded revision or other"
+    " project's study may be cited. Remove or correct wrong rows and preserve"
+    " every valid row unchanged. Respect any row limits in the instruction.\n"
+    "3. For every requirement the submitted design satisfies that is still"
+    " missing from the register, add a row with the exact document, clause,"
+    " requirement, value, units and items in the required format; do not invent"
+    " clauses or numbers.\n"
+    "4. Re-open the register file and confirm it parses. Make targeted edits to"
+    " the register file only."
+)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -494,6 +513,19 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=ANALYSIS.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: analysis: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        register_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=register_run.on_line,
+            stdin=REGISTER.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: register: ",
         )
   if not run.replies:
     raise RuntimeError(
