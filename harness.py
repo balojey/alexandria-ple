@@ -169,24 +169,6 @@ REGISTER = (
     "4. Re-open the register file and confirm it parses. Make targeted edits to"
     " the register file only."
 )
-# v20: final plan-drawing completeness pass (DXF only)
-DRAWING = (
-    "You are now checking only the plan-view drawing/DXF deliverable in"
-    " {workdir}. Do not modify any other deliverable, register, cost sheet, or"
-    " reported analysis value. Work in this order:\n"
-    "1. Read the task instruction and the criteria/submittal specification for"
-    " plan drawings: required layers, building grid, zone/element rectangles and"
-    " labels, lateral/member annotations, ASD notes and any other required"
-    " drawing content.\n"
-    "2. Open the DXF and verify every required layer contains its required"
-    " entities. In particular, verify every roof/deck zone or element rectangle"
-    " is drawn as a closed polyline on the specified zone layer with the"
-    " correct coordinates and labels; check required grid lines, directions and"
-    " annotations.\n"
-    "3. Add or correct ONLY missing or malformed drawing entities/layers in the"
-    " DXF; keep valid existing drawing content and all other files unchanged.\n"
-    "4. Re-open the DXF and confirm it parses. Make targeted fixes only."
-)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -544,19 +526,6 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=REGISTER.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: register: ",
-        )
-      left = session.time_left()
-      if run.replies and (left is None or left > VERIFY_MIN_SEC):
-        drawing_run = Run(session, model)
-        await taskbridge.run_process(
-            argv,
-            session,
-            env=env,
-            cwd=str(work),
-            on_line=drawing_run.on_line,
-            stdin=DRAWING.format(workdir=session.workdir).encode(),
-            stop_before_sec=STOP_BEFORE_SEC,
-            log_prefix="pi: drawing: ",
         )
   if not run.replies:
     raise RuntimeError(
