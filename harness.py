@@ -181,6 +181,31 @@ REGISTER = (
     "4. Re-open the register file and confirm it parses. Make targeted edits to"
     " the register file only."
 )
+# v24: narrow repair of two reported fields only (chord_force_kip, uplift_demand_psf)
+REPAIR = (
+    "You are now doing a narrowly scoped correction of TWO reported fields only"
+    " in {workdir}. Do not regenerate the package or change any other value,"
+    " cell, file or narrative; where a reported field does not exist, do nothing.\n"
+    "1. In the lateral/diaphragm report schedule, inspect the `chord_force_kip`"
+    " column. Re-read the criteria/report definition of chord lines for each load"
+    " direction: the two perimeter lines parallel to the diaphragm span (i.e."
+    " perpendicular to the axis of the applied lateral force), and only those"
+    " lines, not all perimeter members or collectors. Recompute the chord force"
+    " from the final in-plane model using only the defined chord lines and"
+    " overwrite ONLY the `chord_force_kip` cells that disagree. Do not change"
+    " collector forces.\n"
+    "2. In the zone summary schedule, inspect the `uplift_demand_psf` column."
+    " Re-read the uplift load-combination clause and compute for each zone the"
+    " maximum over its cells of: gross uplift pressure = the negated net pressure"
+    " q_h*(GCp - GCpi) where negative; minus the 0.9 resistance factor times"
+    " (that zone's actual deck self-weight for its gage plus the roofing dead"
+    " load); floored at zero. Use the internal-pressure term exactly as the"
+    " clause states. Overwrite ONLY `uplift_demand_psf` cells that disagree; do"
+    " not change gravity or shear demands.\n"
+    "3. Keep every other cell, sheet, DXF, PDF/narrative, register, BOM,"
+    " governing scenario and design value byte-identical. Re-open/validate the"
+    " workbook and ZIP; make no other edits."
+)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -538,6 +563,19 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=REGISTER.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: register: ",
+        )
+      left = session.time_left()
+      if run.replies and (left is None or left > VERIFY_MIN_SEC):
+        repair_run = Run(session, model)
+        await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=repair_run.on_line,
+            stdin=REPAIR.format(workdir=session.workdir).encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: repair: ",
         )
   if not run.replies:
     raise RuntimeError(
