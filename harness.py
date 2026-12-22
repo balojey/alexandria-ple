@@ -181,31 +181,6 @@ REGISTER = (
     "4. Re-open the register file and confirm it parses. Make targeted edits to"
     " the register file only."
 )
-# v24: narrow repair of two reported fields only (chord_force_kip, uplift_demand_psf)
-REPAIR = (
-    "You are now doing a narrowly scoped correction of TWO reported fields only"
-    " in {workdir}. Do not regenerate the package or change any other value,"
-    " cell, file or narrative; where a reported field does not exist, do nothing.\n"
-    "1. In the lateral/diaphragm report schedule, inspect the `chord_force_kip`"
-    " column. Re-read the criteria/report definition of chord lines for each load"
-    " direction: the two perimeter lines parallel to the diaphragm span (i.e."
-    " perpendicular to the axis of the applied lateral force), and only those"
-    " lines, not all perimeter members or collectors. Recompute the chord force"
-    " from the final in-plane model using only the defined chord lines and"
-    " overwrite ONLY the `chord_force_kip` cells that disagree. Do not change"
-    " collector forces.\n"
-    "2. In the zone summary schedule, inspect the `uplift_demand_psf` column."
-    " Re-read the uplift load-combination clause and compute for each zone the"
-    " maximum over its cells of: gross uplift pressure = the negated net pressure"
-    " q_h*(GCp - GCpi) where negative; minus the 0.9 resistance factor times"
-    " (that zone's actual deck self-weight for its gage plus the roofing dead"
-    " load); floored at zero. Use the internal-pressure term exactly as the"
-    " clause states. Overwrite ONLY `uplift_demand_psf` cells that disagree; do"
-    " not change gravity or shear demands.\n"
-    "3. Keep every other cell, sheet, DXF, PDF/narrative, register, BOM,"
-    " governing scenario and design value byte-identical. Re-open/validate the"
-    " workbook and ZIP; make no other edits."
-)
 # seconds that must remain for a second audit pass to be worth starting
 VERIFY_MIN_SEC = 1200
 
@@ -264,6 +239,19 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
   return any(line.split()[:2] == [name, model] for line in out.splitlines())
 
 
+# Same image resize and request-size limits as Pi's Gemini 3.8 catalog entry.
+GEMINI_IMAGE_LIMITS = {
+    "maxRequestBytes": 20971520,
+    "images": {
+        "maxPerRequest": 3600,
+        "resize": {
+            "maxWidth": 2000,
+            "maxHeight": 2000,
+            "maxBytes": 4718592,
+            "jpegQuality": 80,
+        },
+    },
+}
 # Limits verified against AWS for models the endpoint under-reports. LiteLLM's
 # /v1/models reports max_input_tokens 868,928 = 1,000,000 - 131,072 (a derived
 # input budget, not the context window) and max_output_tokens 131,072, while
@@ -271,12 +259,36 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
 # 1,048,576 is rejected by the service).
 KNOWN_LIMITS = {
     "kimi-k3.1": {"contextWindow": 1000000, "maxTokens": 65536},
-    # Gemini 4 family: 1,048,576 unified context, 65,536 default max output
+    # Gemini 4 family: 1,048,576 unified context, 65,536 max output
     # (kit: keep max_tokens <= 65,536). Pi's pinned catalog does not know them.
-    "gemini-4-argon": {"contextWindow": 1048576, "maxTokens": 65536},
-    "gemini-4-carbon": {"contextWindow": 1048576, "maxTokens": 65536},
-    "gemini-4-neon": {"contextWindow": 1048576, "maxTokens": 65536},
-    "gemini-4-hydrogen": {"contextWindow": 1048576, "maxTokens": 65536},
+    # Leave `reasoning` unset: the model proxy injects thinkingLevel HIGH for
+    # Gemini 3+ requests with no thinkingConfig, while Pi's token-budget path is
+    # rejected by Gemini 4. Declare image input so Pi forwards tool-result
+    # images (drawings, photos) instead of replacing them with a placeholder.
+    "gemini-4-argon": {
+        "input": ["text", "image"],
+        "contextWindow": 1048576,
+        "maxTokens": 65536,
+        "inputLimits": GEMINI_IMAGE_LIMITS,
+    },
+    "gemini-4-carbon": {
+        "input": ["text", "image"],
+        "contextWindow": 1048576,
+        "maxTokens": 65536,
+        "inputLimits": GEMINI_IMAGE_LIMITS,
+    },
+    "gemini-4-neon": {
+        "input": ["text", "image"],
+        "contextWindow": 1048576,
+        "maxTokens": 65536,
+        "inputLimits": GEMINI_IMAGE_LIMITS,
+    },
+    "gemini-4-hydrogen": {
+        "input": ["text", "image"],
+        "contextWindow": 1048576,
+        "maxTokens": 65536,
+        "inputLimits": GEMINI_IMAGE_LIMITS,
+    },
     # Claude Opus 5.5 on Vertex: 1M context, 128K output (also in Pi's anthropic
     # catalog; kept here as a guard if the catalog probe is unavailable).
     "claude-opus-5-5": {"contextWindow": 1000000, "maxTokens": 128000},
@@ -563,19 +575,6 @@ async def solve(session: taskbridge.Session) -> str:
             stdin=REGISTER.format(workdir=session.workdir).encode(),
             stop_before_sec=STOP_BEFORE_SEC,
             log_prefix="pi: register: ",
-        )
-      left = session.time_left()
-      if run.replies and (left is None or left > VERIFY_MIN_SEC):
-        repair_run = Run(session, model)
-        await taskbridge.run_process(
-            argv,
-            session,
-            env=env,
-            cwd=str(work),
-            on_line=repair_run.on_line,
-            stdin=REPAIR.format(workdir=session.workdir).encode(),
-            stop_before_sec=STOP_BEFORE_SEC,
-            log_prefix="pi: repair: ",
         )
   if not run.replies:
     raise RuntimeError(

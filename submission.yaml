@@ -13,7 +13,7 @@
 # limitations under the License.
 
 name: alexandria
-model_api: google-cloud/gpt-oss-120b
+model_api: google-cloud/gemini-4-neon
 install: >-
   ([ -d {src}/node_modules ] || npm ci --prefix {src} --no-fund --no-audit)
   && uv venv --python 3.12 /opt/harness/venv
