@@ -85,21 +85,7 @@ VERIFY = (
     " check the delivered files against it in every load case; record pass or fail.\n"
     "4. Fix every violation directly in the required deliverable files, keeping"
     " their paths and formats.\n"
-    "5. When a deliverable chooses among alternatives (e.g. one design option"
-    " per unit, pad, member, route or equipment), never compare an unoptimized"
-    " alternative: re-optimize every alternative to its own lowest-cost or"
-    " best-objective design that satisfies ALL hard constraints over every"
-    " discrete design variable the criteria allow, and re-check every hard"
-    " limit on the selected design with positive margin; correct the selection"
-    " or geometry if any limit is violated.\n"
-    "6. Copy structured identifiers, periods, edition labels, enums and schema"
-    " field values exactly as the governing document and deliverable template"
-    " define them, without appending explanatory words; verify every required"
-    " JSON field against the template. When adopting a governing criterion,"
-    " explicitly name and reject any competing criterion from another"
-    " referenced source, quoting its numeric limit and stating why it does not"
-    " govern this project.\n"
-    "7. Re-check and reply with a short summary of what you verified and changed."
+    "5. Re-check and reply with a short summary of what you verified and changed."
 )
 # v11: final mechanical-integrity check after the audit passes
 INTEGRITY = (
