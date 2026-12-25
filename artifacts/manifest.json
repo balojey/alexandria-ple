@@ -1,27 +1,41 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-25T22:11:33Z",
+  "created": "2026-12-25T23:57:28Z",
   "harness": {
     "name": "alexandria",
     "model_api": "google-cloud/gemini-4-neon",
     "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
     "files": null,
-    "commit": "6e96a3e76d7048b23b2fe3f6934e3c564f7af75f",
+    "commit": "2a0de8e83a098b52fa1a9e0153adbc63a7b44cad",
     "dirty": false
   },
   "tasks": {
     "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "alexandria-20261225-210832",
       "trial": "data-center-site-model__43yJehf",
       "ended": "ok",
       "reward": 1.0,
       "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "ae299c13782789d1be13a61025d7085515ae3daf"
       },
       "final_message": "32d045cfbce6ebfb69c2874fd6d82fd911dfb997",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "run": "alexandria-20261225-221245",
+      "trial": "solar-supplemental-review__hgYhHY2",
+      "ended": "ok",
+      "reward": 0.324675,
+      "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Bramwick_Commons_Screen_Memo.docx": "e409805329606d20b2abcb9c9664378079fffaa6"
+      },
+      "final_message": "c883b3c3ecd9411031ce8723ccf2f13d429b4d8e",
       "deleted": [],
       "skipped": []
     }
