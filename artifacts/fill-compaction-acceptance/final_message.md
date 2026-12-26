@@ -1,0 +1,6 @@
+I inspected `/filesystem` (including subdirectories, hidden files, and `/filesystem/exports`) and confirmed that **there is no submitted constraint register file** (nor a standalone task instruction file specifying a constraint register) in `/filesystem`:
+
+- **Submitted deliverable present:** `/filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx` — a Materials Acceptance Record for Verification Register Item 054 (Block A slab-on-grade fill compaction, Field Density Report SF-26-0708), authored from `/filesystem/Thelbridge_Materials_Acceptance_Record_TEMPLATE.docx`.
+- **Corpus files containing "Register":** `/filesystem/Birchwood/PackageA/00_Program/Thelbridge_Verification_Register_PkgA.xlsx` (project review comment/verification register, Items 001–057) and `/filesystem/Birchwood/PackageA/06_Submittals_RFI/Submittal_Register_PackageA.xlsx` — both are original input corpus files, not a submitted constraint register with `document / clause / requirement / value / units / items` rows.
+
+Per your instruction not to modify any other deliverable or reported value and to edit only the constraint register file, no files in `/filesystem` were modified or created.
