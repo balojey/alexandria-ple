@@ -1,13 +1,13 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-26T16:01:30Z",
+  "created": "2026-12-26T16:49:18Z",
   "harness": {
     "name": "alexandria",
     "model_api": "google-cloud/gemini-4-neon",
     "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
     "files": null,
-    "commit": "f603162b54a0f259d4899eb6274db621c17ff50f",
+    "commit": "2a6a5c702182a4404a09e99a4c173f2e13bad3e2",
     "dirty": false
   },
   "tasks": {
@@ -288,16 +288,31 @@
       "skipped": []
     },
     "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "alexandria-20261226-150955",
       "trial": "fire-test-validation-memo__hE8YHPz",
       "ended": "ok",
       "reward": 0.644231,
       "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/output/CFDME-2025-041_E119_validation_memo_revA.docx": "627597e1c131a560bfc4dea87d512b93bd6aeee8"
       },
       "final_message": "49210eef74d9eb0cc5a93a2b91ee785135c6e9a7",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "alexandria-20261226-160137",
+      "trial": "landscape-sheet-revision__4bsKVzf",
+      "ended": "ok",
+      "reward": 0.961039,
+      "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/output/DSR_Ph3_Callaway_Memo_10312026.docx": "e95807c96ec2b262c757e7ff5b1699ae19e7e034",
+        "app/files/output/DSR_Ph3_Callaway_Memo_10312026.pdf": "d20780dd077940e649dd36a00b11b2001a109748"
+      },
+      "final_message": "4626fd18044ba4561e7494edb6a1f9ff21f2e70c",
       "deleted": [],
       "skipped": []
     }
