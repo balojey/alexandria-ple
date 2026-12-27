@@ -1,13 +1,13 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-27T05:16:06Z",
+  "created": "2026-12-27T05:18:03Z",
   "harness": {
     "name": "alexandria",
     "model_api": "google-cloud/gemini-4-neon",
     "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
     "files": null,
-    "commit": "321ecf572ed42c6be7714515463f13e653ae29e3",
+    "commit": "b9faff79c3c00d2ebc4a84376d6e3bb615d88a3a",
     "dirty": false
   },
   "tasks": {
@@ -870,8 +870,20 @@
       "skipped": []
     },
     "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "alexandria-20261227-051356",
       "trial": "data-hall-mep-routing__bpyuas6",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "run": "alexandria-20261227-051613",
+      "trial": "data-hall-mep-routing-offset__ooJd9rV",
       "ended": "ok",
       "reward": 0.0,
       "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
