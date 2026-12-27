@@ -1,13 +1,13 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-27T05:11:32Z",
+  "created": "2026-12-27T05:13:49Z",
   "harness": {
     "name": "alexandria",
     "model_api": "google-cloud/gemini-4-neon",
     "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
     "files": null,
-    "commit": "abb6444fed9a1b70dcb90db45f7dccd6c7e2b061",
+    "commit": "278c0023b174b9a23a471ac0652a6118f738bbc7",
     "dirty": false
   },
   "tasks": {
@@ -846,8 +846,20 @@
       "skipped": []
     },
     "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "alexandria-20261227-050926",
       "trial": "roof-deck-design__8wpMy4i",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "alexandria-20261227-051140",
+      "trial": "eor-review-corrections__TEZ82N6",
       "ended": "ok",
       "reward": 0.0,
       "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
