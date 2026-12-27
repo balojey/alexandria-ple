@@ -1,13 +1,13 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-27T05:20:23Z",
+  "created": "2026-12-27T05:22:38Z",
   "harness": {
     "name": "alexandria",
     "model_api": "google-cloud/gemini-4-neon",
     "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
     "files": null,
-    "commit": "2cc4e6214d15d058f2930e01d6a0e2cfc341a42a",
+    "commit": "b7fd570074ff7fb3daa7b9b64086b53e0c0f871a",
     "dirty": false
   },
   "tasks": {
@@ -894,8 +894,20 @@
       "skipped": []
     },
     "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "alexandria-20261227-051810",
       "trial": "foundation-strategy__Jat9uAo",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "alexandria-20261227-052030",
+      "trial": "heat-rejection-life-cycle-cost__FwSAJAN",
       "ended": "ok",
       "reward": 0.0,
       "tree": "57e58c215b3b2f46f3dbeee3f13e0c1ad136602b9d0aea2a9ffd10f779b75a1e",
